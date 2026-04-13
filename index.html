@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Weekly Review</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="周复盘">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f7f4;color:#1a1a1a;font-size:16px;-webkit-tap-highlight-color:transparent}
+.app{max-width:860px;margin:0 auto;padding:16px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.week-nav{display:flex;align-items:center;gap:8px}
+.nav-btn{width:32px;height:32px;border-radius:8px;border:1px solid #e0ddd4;background:white;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:#666;line-height:1}
+.nav-btn:disabled{opacity:0.3;cursor:not-allowed}
+.week-title{font-size:22px;font-weight:600;color:#1a1a1a}
+.week-subtitle{font-size:13px;color:#888;margin-top:2px}
+.back-badge{font-size:11px;padding:2px 8px;border-radius:10px;background:#e6f1fb;color:#185fa5;cursor:pointer;font-weight:500}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{padding:7px 14px;font-size:13px;border-radius:8px;border:1px solid #e0ddd4;background:transparent;cursor:pointer;color:#888;font-weight:400}
+.tab-btn.active{border-color:#999;background:white;color:#1a1a1a;font-weight:500}
+.card{background:white;border:1px solid #eceae4;border-radius:12px;padding:16px}
+.flex-col{display:flex;flex-direction:column;gap:14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.score-pill{background:#f5f4f0;border-radius:10px;padding:12px 14px}
+.score-pill-label{font-size:12px;color:#888;margin-bottom:6px}
+.score-pill-val{font-size:26px;font-weight:600;line-height:1}
+.bar{height:4px;background:#eee;border-radius:2px;margin-top:8px}
+.bar-fill{height:100%;border-radius:2px;transition:width 0.2s}
+.account-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.section-lbl{font-size:11px;font-weight:500;color:#888;letter-spacing:.07em;text-transform:uppercase;display:block;margin-bottom:6px}
+input[type=range]{width:100%;margin-bottom:10px;cursor:pointer}
+textarea{width:100%;border:1px solid #eceae4;border-radius:8px;padding:8px 10px;font-size:13px;color:#1a1a1a;background:#f8f7f4;font-family:inherit;resize:vertical;min-height:72px}
+textarea:focus{outline:none;border-color:#aaa}
+.habit-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.habit-name-input{width:90px;border:1px solid #eceae4;border-radius:6px;padding:5px 8px;font-size:13px;background:#f8f7f4;color:#1a1a1a;font-family:inherit}
+.habit-name-input:focus{outline:none;border-color:#aaa}
+.day-dots{display:flex;gap:5px;flex:1}
+.day-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;user-select:none;border:1px solid #e0ddd4;background:#f5f4f0;color:#888;transition:all 0.15s;flex-shrink:0}
+.day-dot.on{color:white}
+.habit-stat{font-size:12px;min-width:70px;text-align:right}
+.habit-bar-wrap{height:3px;background:#eee;border-radius:2px;margin-bottom:12px}
+.habit-bar-fill{height:100%;border-radius:2px;transition:width 0.3s}
+.btn-save{padding:10px 28px;font-size:14px;font-weight:500;border-radius:8px;border:none;cursor:pointer;background:#1D9E75;color:white}
+.btn-save:disabled{background:#f5f4f0;color:#aaa;cursor:not-allowed}
+.btn-ai{padding:10px 24px;font-size:14px;font-weight:500;border-radius:8px;border:none;cursor:pointer;background:#7F77DD;color:white;margin-top:14px}
+.btn-ai:disabled{background:#f5f4f0;color:#aaa;cursor:not-allowed}
+.msg-ok{font-size:13px;color:#1D9E75}
+.msg-err{font-size:13px;color:#E24B4A}
+.history-card{display:flex;align-items:center;gap:16px;cursor:pointer;transition:border-color 0.15s}
+.history-card:hover{border-color:#ccc}
+.habit-pill{font-size:11px;padding:2px 8px;border-radius:4px}
+.api-input{width:100%;border:1px solid #eceae4;border-radius:8px;padding:8px 10px;font-size:13px;background:#f8f7f4;font-family:monospace;color:#1a1a1a}
+.api-input:focus{outline:none;border-color:#aaa}
+.ai-head{font-size:14px;font-weight:500;margin-top:16px;margin-bottom:4px}
+.ai-line{font-size:13px;line-height:1.85;color:#1a1a1a}
+input[type=month]{border:1px solid #eceae4;border-radius:8px;padding:7px 12px;font-size:14px;background:#f8f7f4;color:#1a1a1a;font-family:inherit}
+.chart-wrap{position:relative;height:260px;margin-top:8px}
+.chart-wrap-sm{position:relative;height:220px}
+.empty{text-align:center;padding:4rem 2rem;color:#888;font-size:14px}
+.sync-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.sync-card{background:white;border-radius:16px;padding:32px;max-width:400px;width:100%;border:1px solid #eceae4}
+.sync-input{width:100%;border:1px solid #eceae4;border-radius:8px;padding:10px 12px;font-size:16px;background:#f8f7f4;color:#1a1a1a;font-family:inherit;margin-bottom:12px}
+.sync-input:focus{outline:none;border-color:#1D9E75}
+.btn-start{width:100%;padding:12px;font-size:15px;font-weight:500;border-radius:8px;border:none;cursor:pointer;background:#1D9E75;color:white}
+.sync-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:8px;background:#f5f4f0;color:#888;cursor:pointer;border:none}
+.loading-screen{display:flex;align-items:center;justify-content:center;height:200px;font-size:14px;color:#888}
+.daily-section{padding-bottom:18px;border-bottom:1px solid #eceae4;margin-bottom:18px}
+.mic-btn{width:28px;height:28px;flex-shrink:0;border:1px solid #eceae4;border-radius:6px;background:#f5f4f0;color:#888;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0;line-height:1}
+.mic-btn:hover{border-color:#aaa;background:#eceae4}
+.mic-btn.on{background:#1D9E75;border-color:#1D9E75;color:white}
+@media(max-width:600px){
+  .grid-2{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .day-dot{width:28px;height:28px;font-size:11px}
+  .habit-name-input{width:72px}
+  .tab-btn{padding:6px 10px;font-size:12px}
+  .week-title{font-size:18px}
+  .day-dots{gap:3px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ── Supabase config ──────────────────────────────────────────────────
+const SB_URL='https://lxisbydudjojvctnrpdw.supabase.co';
+const SB_KEY='sb_publishable_r2QNTgzdoCmULjBySRXG4g_Kdy3BJuz';
+
+async function sbLoad(userId){
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/weekly_reviews?user_id=eq.${encodeURIComponent(userId)}&order=week_id.desc`,{
+      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
+    });
+    if(!res.ok)return[];
+    const rows=await res.json();
+    return rows.map(r=>r.data);
+  }catch{return[];}
+}
+
+async function sbSave(userId,week){
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/weekly_reviews?on_conflict=user_id,week_id`,{
+      method:'POST',
+      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify({user_id:userId,week_id:week.weekId,data:week,updated_at:new Date().toISOString()})
+    });
+    return res.ok;
+  }catch{return false;}
+}
+
+async function sbLoadDaily(userId){
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/daily_entries?user_id=eq.${encodeURIComponent(userId)}&order=date.desc`,{
+      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
+    });
+    if(!res.ok)return{};
+    const rows=await res.json();
+    const all={};
+    rows.forEach(r=>{all[r.date]=r.data;});
+    return all;
+  }catch{return{};}
+}
+
+async function sbSaveDaily(userId,date,entry){
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/daily_entries?on_conflict=user_id,date`,{
+      method:'POST',
+      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify({user_id:userId,date,data:entry,updated_at:new Date().toISOString()})
+    });
+    return res.ok;
+  }catch{return false;}
+}
+
+// ── App constants ────────────────────────────────────────────────────
+const ACCOUNTS=[
+  {key:'physical', label:'体能',sub:'睡眠·饮食·运动',   emoji:'💪',color:'#1D9E75',light:'#E1F5EE'},
+  {key:'mental',   label:'思维',sub:'深度思考·学习·创造',emoji:'🧠',color:'#7F77DD',light:'#EEEDFE'},
+  {key:'emotional',label:'情感',sub:'人际关系·深度连接', emoji:'❤️',color:'#D4537E',light:'#FBEAF0'},
+  {key:'spiritual',label:'意志',sub:'北极星·知行合一',   emoji:'⭐',color:'#BA7517',light:'#FAEEDA'},
+];
+const DAYS=['一','二','三','四','五','六','日'];
+const HABIT_TARGETS=[4,4,4,7];
+const TODAY_KEY=new Date().toISOString().split('T')[0];
+function todayDayIndex(){const d=new Date().getDay();return d===0?6:d-1;}
+function getDailyKey(di){
+  const d=getDateForOffset(S.offset);
+  const day=d.getDay();
+  const mon=new Date(d);mon.setDate(d.getDate()-(day===0?6:day-1));
+  mon.setDate(mon.getDate()+di);
+  return mon.toISOString().split('T')[0];
+}
+function emptyEntry(){return{identity:'',affirmation:'',anticipation:'',priorities:['','','']};}
+function getEntryForDay(di){
+  try{const all=JSON.parse(localStorage.getItem('daily-journal-v1')||'{}');return all[getDailyKey(di)]||emptyEntry();}
+  catch{return emptyEntry();}
+}
+function saveDayEntry(di,entry){
+  const dateKey=getDailyKey(di);
+  try{const all=JSON.parse(localStorage.getItem('daily-journal-v1')||'{}');all[dateKey]=entry;localStorage.setItem('daily-journal-v1',JSON.stringify(all));}catch{}
+  if(S.userId) sbSaveDaily(S.userId,dateKey,entry);
+}
+function hasDayContent(di){
+  const e=getEntryForDay(di);
+  return!!(e.identity.trim()||e.affirmation.trim()||e.anticipation.trim()||e.priorities.some(p=>p.trim()));
+}
+
+function getWeekId(d=new Date()){
+  const dt=new Date(d);dt.setHours(0,0,0,0);
+  dt.setDate(dt.getDate()+3-(dt.getDay()+6)%7);
+  const w1=new Date(dt.getFullYear(),0,4);
+  const n=1+Math.round(((dt-w1)/86400000-3+(w1.getDay()+6)%7)/7);
+  return`${dt.getFullYear()}-W${String(n).padStart(2,'0')}`;
+}
+function getWeekLabel(d=new Date()){
+  const dt=new Date(d);const day=dt.getDay();
+  const mon=new Date(dt);mon.setDate(dt.getDate()-(day===0?6:day-1));
+  const sun=new Date(mon);sun.setDate(mon.getDate()+6);
+  const f=x=>`${x.getMonth()+1}月${x.getDate()}日`;
+  return`${f(mon)} — ${f(sun)}`;
+}
+function getDateForOffset(off){const d=new Date();d.setDate(d.getDate()+off*7);return d;}
+function emptyWeek(off=0){
+  const d=getDateForOffset(off);
+  return{weekId:getWeekId(d),weekLabel:getWeekLabel(d),savedAt:new Date().toISOString().slice(0,10),
+    scores:{physical:5,mental:5,emotional:5,spiritual:5},
+    notes:{physical:'',mental:'',emotional:'',spiritual:'',emotions:'',time:''},
+    habits:{names:['运动','阅读/学习','人际交往','睡眠'],days:[Array(7).fill(false),Array(7).fill(false),Array(7).fill(false),Array(7).fill(false)]},
+  };
+}
+function avg(scores){
+  const v=Object.values(scores);
+  return Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10;
+}
+
+// ── State ────────────────────────────────────────────────────────────
+const S={
+  tab:'week',offset:0,cur:null,history:[],
+  msg:'',msgOk:true,loading:false,
+  aiLoading:false,aiText:'',
+  apiKey:localStorage.getItem('wr-apikey')||'',
+  month:new Date().toISOString().slice(0,7),
+  userId:localStorage.getItem('wr-userid')||'',
+  dailyDay:todayDayIndex(),
+  listening:null,
+};
+let chartLine=null,chartRadar=null,recognizer=null;
+
+// ── Boot ─────────────────────────────────────────────────────────────
+async function init(){
+  if(!S.userId){render();return;}
+  S.loading=true;render();
+  const [weeks, remoteDaily] = await Promise.all([
+    sbLoad(S.userId),
+    sbLoadDaily(S.userId),
+  ]);
+  S.history=weeks;
+  const id=getWeekId();
+  S.cur=S.history.find(w=>w.weekId===id)||emptyWeek(0);
+  // Merge remote daily into localStorage (remote wins on conflict)
+  if(Object.keys(remoteDaily).length){
+    try{
+      const local=JSON.parse(localStorage.getItem('daily-journal-v1')||'{}');
+      const merged={...local,...remoteDaily};
+      localStorage.setItem('daily-journal-v1',JSON.stringify(merged));
+    }catch{}
+  }
+  S.loading=false;render();
+}
+
+function setUserId(){
+  const val=document.getElementById('userid-input')?.value?.trim();
+  if(!val){alert('请输入同步码');return;}
+  localStorage.setItem('wr-userid',val);
+  S.userId=val;
+  init();
+}
+
+// ── Render ───────────────────────────────────────────────────────────
+function render(){
+  const scrollY=window.scrollY;
+  document.getElementById('app').innerHTML=
+    !S.userId ? buildSyncSetup() :
+    S.loading  ? buildLoading()  :
+    buildApp();
+  bindEvents();
+  if(S.tab==='trends')setTimeout(renderCharts,0);
+  window.scrollTo(0,scrollY);
+}
+
+function buildSyncSetup(){
+  return`
+  <div class="sync-screen">
+    <div class="sync-card">
+      <div style="font-size:24px;margin-bottom:8px">📓</div>
+      <div style="font-size:20px;font-weight:600;margin-bottom:8px">Weekly Review</div>
+      <div style="font-size:14px;color:#888;margin-bottom:24px;line-height:1.6">
+        设置一个<strong>同步码</strong>，在所有设备上输入同样的码，数据就会自动同步。
+      </div>
+      <div style="font-size:12px;color:#aaa;margin-bottom:8px">同步码（随便取，比如你的名字+年份）</div>
+      <input class="sync-input" id="userid-input" placeholder="例如：xiaoming2025" maxlength="40">
+      <button class="btn-start" onclick="setUserId()">开始使用 →</button>
+      <div style="font-size:12px;color:#aaa;margin-top:16px;line-height:1.5">
+        ⚠️ 同步码就是你的数据密钥，请不要告诉别人。如果换设备，输入同样的码就能恢复数据。
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildLoading(){
+  return`<div class="loading-screen">正在同步数据...</div>`;
+}
+
+function buildApp(){
+  return`<div class="app">${buildHeader()}<div class="flex-col">${
+    S.tab==='week'?buildWeekTab():
+    S.tab==='history'?buildHistoryTab():
+    S.tab==='trends'?buildTrendsTab():
+    buildAITab()
+  }</div></div>`;
+}
+
+function buildHeader(){
+  const off=S.offset;
+  const label=off===0?'本周':off===-1?'上周':`${Math.abs(off)}周前`;
+  return`
+<div class="header">
+  <div class="week-nav">
+    <button class="nav-btn" onclick="navigate(${off-1})">‹</button>
+    <div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="week-title">${label}</span>
+        ${off!==0?`<span class="back-badge" onclick="navigate(0)">回到本周</span>`:''}
+      </div>
+      <div class="week-subtitle">${S.cur.weekLabel}</div>
+    </div>
+    <button class="nav-btn"${off>=0?' disabled':''} onclick="navigate(${off+1})">›</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div class="tabs">
+      ${[['week','📝 本周'],['history','🗂 历史'],['trends','📈 趋势'],['ai','✦ AI复盘']].map(([k,l])=>
+        `<button class="tab-btn${S.tab===k?' active':''}" onclick="setTab('${k}')">${l}</button>`
+      ).join('')}
+    </div>
+    <button class="sync-badge" onclick="changeSyncCode()" title="同步码：${S.userId}">
+      ☁️ ${S.userId}
+    </button>
+  </div>
+</div>`;
+}
+
+// ── Voice recognition ────────────────────────────────────────────────
+function selectDailyDay(di){S.dailyDay=di;render();}
+
+function toggleMic(fieldId){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('建议在 Chrome 浏览器中使用语音输入功能');return;}
+  if(S.listening===fieldId){recognizer?.stop();S.listening=null;render();return;}
+  recognizer?.stop();
+  const r=new SR();
+  r.lang='zh-CN';r.continuous=false;r.interimResults=true;
+  recognizer=r;
+  let final='';
+  r.onresult=ev=>{
+    let interim='';
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      if(ev.results[i].isFinal)final+=ev.results[i][0].transcript;
+      else interim=ev.results[i][0].transcript;
+    }
+    const t=final||interim;
+    const entry=getEntryForDay(S.dailyDay);
+    if(fieldId.startsWith('p')){entry.priorities[parseInt(fieldId[1])]=t;}
+    else{entry[fieldId]=t;}
+    saveDayEntry(S.dailyDay,entry);
+    const el=document.getElementById('daily-'+fieldId);
+    if(el)el.value=t;
+    updateDailyBadge();
+  };
+  r.onend=()=>{S.listening=null;render();};
+  r.onerror=()=>{S.listening=null;render();};
+  r.start();
+  S.listening=fieldId;
+  render();
+}
+
+function updateDailyBadge(){
+  const e=getEntryForDay(S.dailyDay);
+  const n=[e.identity.trim(),e.affirmation.trim(),e.anticipation.trim(),e.priorities.some(p=>p.trim())].filter(Boolean).length;
+  const el=document.getElementById('daily-badge');
+  if(!el)return;
+  el.textContent=n+'/4';
+  el.style.background=n===4?'#E1F5EE':'#f5f4f0';
+  el.style.color=n===4?'#085041':'#aaa';
+  el.style.borderColor=n===4?'#5DCAA5':'#eceae4';
+}
+
+function buildDailyJournal(){
+  const di=S.dailyDay;
+  const d=getEntryForDay(di);
+  const isToday=S.offset===0&&di===todayDayIndex();
+  const isFuture=S.offset>0||(S.offset===0&&di>todayDayIndex());
+  const filled=[d.identity.trim(),d.affirmation.trim(),d.anticipation.trim(),d.priorities.some(p=>p.trim())].filter(Boolean).length;
+  const mic=(id)=>isFuture?'':
+    `<button class="mic-btn${S.listening===id?' on':''}" onclick="toggleMic('${id}')" title="语音输入（中文）">${S.listening===id?'■':'◎'}</button>`;
+
+  // Day selector row — mirrors the habit dot row layout
+  const dayDotsHtml=DAYS.map((label,i)=>{
+    const hasCont=hasDayContent(i);
+    const isSelected=i===di;
+    const isTod=S.offset===0&&i===todayDayIndex();
+    const isFut=S.offset>0||(S.offset===0&&i>todayDayIndex());
+    let bg='#f5f4f0',border='#e0ddd4',color='#888';
+    if(isSelected){bg='#1a1a1a';border='#1a1a1a';color='white';}
+    else if(isTod){border='#1D9E75';color='#1D9E75';}
+    return`<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+      <div class="day-dot${isSelected?' on':''}"
+        style="background:${bg};border-color:${border};color:${color};${isFut?'opacity:0.4;':''}"
+        onclick="selectDailyDay(${i})">${label}</div>
+      <div style="width:4px;height:4px;border-radius:50%;background:${hasCont?'#1D9E75':'transparent'}"></div>
+    </div>`;
+  }).join('');
+
+  return`
+  <div class="daily-section">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <span style="font-size:13px;font-weight:500;flex-shrink:0">✦ 每日显化日记</span>
+      <div style="flex:1"></div>
+      <div id="daily-badge" style="font-size:11px;padding:2px 8px;border-radius:8px;
+        background:${filled===4?'#E1F5EE':'#f5f4f0'};color:${filled===4?'#085041':'#aaa'};
+        border:1px solid ${filled===4?'#5DCAA5':'#eceae4'};flex-shrink:0">${filled}/4</div>
+    </div>
+
+    <!-- Day selector — same layout as habit rows -->
+    <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px">
+      <div style="width:90px;font-size:12px;color:#aaa;padding-top:8px;flex-shrink:0">
+        ${isToday?'<span style="color:#1D9E75;font-weight:500">今天</span>':getDailyKey(di).slice(5).replace('-','月')+'日'}
+      </div>
+      <div class="day-dots">${dayDotsHtml}</div>
+      <div style="min-width:70px"></div>
+    </div>
+
+    ${isFuture?`<div style="font-size:13px;color:#bbb;text-align:center;padding:16px 0">还没到这一天，先过好当下 ✨</div>`:`
+    <div style="margin-bottom:10px">
+      <span class="section-lbl">今天，我想成为一个…</span>
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <textarea style="min-height:48px;margin:0" placeholder="充满创造力、专注当下的人…"
+          id="daily-identity" data-daily="identity">${escHtml(d.identity)}</textarea>
+        ${mic('identity')}
+      </div>
+    </div>
+    <div style="margin-bottom:10px">
+      <span class="section-lbl">我的肯定句</span>
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <textarea style="min-height:48px;margin:0" placeholder="我有能力创造我想要的生活…"
+          id="daily-affirmation" data-daily="affirmation">${escHtml(d.affirmation)}</textarea>
+        ${mic('affirmation')}
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <span class="section-lbl">今天最期待的一件事</span>
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <textarea style="min-height:48px;margin:0" placeholder="今天下午和朋友的咖啡约…"
+          id="daily-anticipation" data-daily="anticipation">${escHtml(d.anticipation)}</textarea>
+        ${mic('anticipation')}
+      </div>
+    </div>
+    <span class="section-lbl">今天最重要的三件事</span>
+    ${[0,1,2].map(i=>`
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+      <span style="font-size:11px;width:18px;height:18px;border-radius:50%;background:#f5f4f0;border:1px solid #eceae4;
+        display:flex;align-items:center;justify-content:center;color:#aaa;flex-shrink:0">${i+1}</span>
+      <input type="text" style="flex:1;border:1px solid #eceae4;border-radius:8px;padding:6px 10px;
+        font-size:13px;background:#f8f7f4;color:#1a1a1a;font-family:inherit;min-width:0"
+        placeholder="${['最重要的一件事…','第二重要…','第三件事…'][i]}"
+        id="daily-p${i}" data-daily-p="${i}" value="${escHtml(d.priorities[i])}">
+      ${mic('p'+i)}
+    </div>`).join('')}
+    `}
+  </div>`;
+}
+
+function escHtml(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function buildWeekTab(){
+  const c=S.cur;
+  return`
+  <div class="grid-4">
+    ${ACCOUNTS.map(a=>`
+      <div class="score-pill">
+        <div class="score-pill-label">${a.emoji} ${a.label}</div>
+        <div class="score-pill-val" style="color:${a.color}" id="pill-${a.key}">${c.scores[a.key]}</div>
+        <div class="bar"><div class="bar-fill" id="pill-bar-${a.key}" style="background:${a.color};width:${c.scores[a.key]*10}%"></div></div>
+      </div>`).join('')}
+  </div>
+  <div class="grid-2">
+    ${ACCOUNTS.map(a=>`
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div class="account-icon" style="background:${a.light}">${a.emoji}</div>
+          <div>
+            <div style="font-size:14px;font-weight:500">${a.label}账户</div>
+            <div style="font-size:11px;color:#888">${a.sub}</div>
+          </div>
+        </div>
+        <span class="section-lbl" id="lbl-${a.key}">本周评分 ${c.scores[a.key]}/10</span>
+        <input type="range" min="1" max="10" step="1" value="${c.scores[a.key]}" style="accent-color:${a.color}" data-score="${a.key}">
+        <div class="bar" style="margin-bottom:12px"><div class="bar-fill" id="bar-${a.key}" style="background:${a.color};width:${c.scores[a.key]*10}%"></div></div>
+        <span class="section-lbl">记录 & 反思</span>
+        <textarea placeholder="这周${a.label}账户的充值 / 消耗..." data-note="${a.key}">${c.notes[a.key]}</textarea>
+      </div>`).join('')}
+  </div>
+  <div class="card">
+    <div style="font-size:14px;font-weight:500;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+      <span>📊</span> 情绪管理 & 时间复盘
+    </div>
+    <div class="grid-2">
+      <div>
+        <span class="section-lbl">主要事件 & 情绪影响（+/-）</span>
+        <textarea placeholder="这周发生了什么？什么事情让你情绪+，什么让你情绪-？" data-note="emotions">${c.notes.emotions}</textarea>
+      </div>
+      <div>
+        <span class="section-lbl">时间分配 & 洞察</span>
+        <textarea placeholder="时间去哪儿了？下周怎么改？" data-note="time">${c.notes.time}</textarea>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:14px;font-weight:500;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+      <span>⏳</span> 习惯追踪
+    </div>
+    ${buildDailyJournal()}
+    ${c.habits.names.map((name,hi)=>{
+      const done=c.habits.days[hi].filter(Boolean).length;
+      const TARGET=HABIT_TARGETS[hi]||4;
+      const pct=Math.min(100,Math.round(done/TARGET*100));
+      const col=done>=TARGET?'#1D9E75':done>=2?'#BA7517':'#D4537E';
+      return`
+      <div class="habit-row">
+        <input class="habit-name-input" value="${name}" data-hname="${hi}">
+        <div class="day-dots">
+          ${DAYS.map((d,di)=>`
+            <div class="day-dot${c.habits.days[hi][di]?' on':''}"
+              style="${c.habits.days[hi][di]?`background:${col};border-color:${col};`:''}"
+              data-hday="${hi}-${di}">${d}</div>`).join('')}
+        </div>
+        <div class="habit-stat" style="color:${col};${done>=TARGET?'font-weight:500':''}">
+          ${done}/${TARGET} ${done>=TARGET?'✓ 满分':`· ${pct}%`}
+        </div>
+      </div>
+      <div class="habit-bar-wrap"><div class="habit-bar-fill" style="background:${col};width:${pct}%"></div></div>`;
+    }).join('')}
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <button class="btn-save" id="save-btn" onclick="saveWeek()">保存本周记录</button>
+    ${S.msg?`<span class="${S.msgOk?'msg-ok':'msg-err'}">${S.msg}</span>`:''}
+    <div style="margin-left:auto;font-size:13px;color:#888">
+      综合能量：<span style="font-weight:500;color:#1a1a1a" id="avg-display">${avg(c.scores)}/10</span>
+    </div>
+  </div>`;
+}
+
+function buildHistoryTab(){
+  if(!S.history.length)return`<div class="empty">还没有历史记录，先完成本周填写并保存吧！</div>`;
+  return S.history.map(w=>{
+    const a=avg(w.scores);
+    const col=a>=7?'#1D9E75':a>=5?'#BA7517':'#E24B4A';
+    return`
+    <div class="card history-card" onclick="loadWeek('${w.weekId}')">
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500;margin-bottom:6px">${w.weekLabel}</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+          ${ACCOUNTS.map(ac=>`<span style="font-size:12px;color:#888">${ac.emoji} <span style="color:${ac.color};font-weight:500">${w.scores[ac.key]}</span></span>`).join('')}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${w.habits.names.map((n,i)=>{
+            const done=w.habits.days[i].filter(Boolean).length;
+            const pct=Math.min(100,Math.round(done/(HABIT_TARGETS[i]||4)*100));
+            return`<span class="habit-pill" style="background:${pct>=100?'#E1F5EE':pct>=50?'#FAEEDA':'#FCEBEB'};color:${pct>=100?'#085041':pct>=50?'#633806':'#791F1F'}">${n} ${pct}%</span>`;
+          }).join('')}
+        </div>
+      </div>
+      <div style="text-align:center;min-width:56px">
+        <div style="font-size:28px;font-weight:600;color:${col};line-height:1">${a}</div>
+        <div style="font-size:11px;color:#888;margin-top:2px">综合</div>
+      </div>
+      <div style="font-size:12px;color:#ccc">编辑 →</div>
+    </div>`;
+  }).join('');
+}
+
+function buildTrendsTab(){
+  if(S.history.length<2)return`<div class="empty">至少需要 2 周的记录才能看趋势，继续加油！</div>`;
+  const statsHtml=ACCOUNTS.map(a=>{
+    const vals=S.history.map(w=>w.scores[a.key]);
+    const mn=Math.round(vals.reduce((s,v)=>s+v,0)/vals.length*10)/10;
+    return`
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:13px">${a.emoji} ${a.label}</span>
+        <span style="font-size:13px;font-weight:500;color:${a.color}">${mn}/10</span>
+      </div>
+      <div style="height:5px;background:#eee;border-radius:3px">
+        <div style="height:100%;border-radius:3px;background:${a.color};width:${mn*10}%"></div>
+      </div>
+      <div style="font-size:11px;color:#888;margin-top:3px">最高 ${Math.max(...vals)} · 最低 ${Math.min(...vals)}</div>
+    </div>`;
+  }).join('');
+  return`
+  <div class="card">
+    <div style="font-size:14px;font-weight:500;margin-bottom:8px">四大账户 & 综合趋势</div>
+    <div class="chart-wrap"><canvas id="chart-line"></canvas></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div style="font-size:14px;font-weight:500;margin-bottom:14px">全部记录均值</div>
+      ${statsHtml}
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:500;margin-bottom:4px">精力雷达图</div>
+      <div class="chart-wrap-sm"><canvas id="chart-radar"></canvas></div>
+    </div>
+  </div>`;
+}
+
+function buildAITab(){
+  const cnt=S.history.filter(w=>w.savedAt&&w.savedAt.startsWith(S.month)).length;
+  return`
+  <div class="card">
+    <div style="font-size:14px;font-weight:500;margin-bottom:14px">AI 月度复盘</div>
+    <span class="section-lbl">Anthropic API Key（只存在你的设备上）</span>
+    <input type="password" class="api-input" id="api-key-input" placeholder="sk-ant-..." value="${S.apiKey}">
+    <div style="font-size:11px;color:#888;margin-top:4px;margin-bottom:16px">获取地址：console.anthropic.com → API Keys</div>
+    <span class="section-lbl">选择复盘月份</span>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <input type="month" id="month-input" value="${S.month}">
+      <span style="font-size:13px;color:#888">本月记录：${cnt} 周</span>
+    </div>
+    <button class="btn-ai"${S.aiLoading?' disabled':''} onclick="genAI()">
+      ${S.aiLoading?'AI 正在复盘中...':'✦ 生成月度复盘报告'}
+    </button>
+  </div>
+  ${S.aiText?`
+  <div class="card" style="line-height:1.85">
+    <div style="font-size:14px;font-weight:500;color:#7F77DD;margin-bottom:16px">✦ ${S.month} 月度复盘报告</div>
+    ${S.aiText.split('\n').map(line=>
+      `<div class="${line.match(/^[📊💡⭐🔧🎯]/)?'ai-head':'ai-line'}">${line}</div>`
+    ).join('')}
+  </div>`:''}`;
+}
+
+// ── Charts ───────────────────────────────────────────────────────────
+function renderCharts(){
+  if(chartLine){chartLine.destroy();chartLine=null;}
+  if(chartRadar){chartRadar.destroy();chartRadar=null;}
+  const data=[...S.history].reverse().slice(-16).map(w=>({
+    week:w.weekLabel.split('—')[0].trim(),
+    physical:w.scores.physical,mental:w.scores.mental,
+    emotional:w.scores.emotional,spiritual:w.scores.spiritual,
+    avg:avg(w.scores),
+  }));
+  const lineEl=document.getElementById('chart-line');
+  if(lineEl)chartLine=new Chart(lineEl,{
+    type:'line',
+    data:{labels:data.map(d=>d.week),datasets:[
+      {label:'体能',data:data.map(d=>d.physical),borderColor:'#1D9E75',backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:0.3},
+      {label:'思维',data:data.map(d=>d.mental),borderColor:'#7F77DD',backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:0.3},
+      {label:'情感',data:data.map(d=>d.emotional),borderColor:'#D4537E',backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:0.3},
+      {label:'意志',data:data.map(d=>d.spiritual),borderColor:'#BA7517',backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:0.3},
+      {label:'综合',data:data.map(d=>d.avg),borderColor:'#888',backgroundColor:'transparent',borderWidth:2,borderDash:[5,3],pointRadius:3,tension:0.3},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:10,ticks:{font:{size:11}}},x:{ticks:{font:{size:11}}}},plugins:{legend:{labels:{font:{size:12}}}}}
+  });
+  const radarEl=document.getElementById('chart-radar');
+  if(radarEl)chartRadar=new Chart(radarEl,{
+    type:'radar',
+    data:{labels:ACCOUNTS.map(a=>a.label),datasets:[{
+      label:'均值',data:ACCOUNTS.map(a=>Math.round(S.history.reduce((s,w)=>s+w.scores[a.key],0)/S.history.length*10)/10),
+      borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.2)',borderWidth:2,pointRadius:4
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:10,ticks:{font:{size:10},stepSize:2}}},plugins:{legend:{display:false}}}
+  });
+}
+
+// ── Actions ──────────────────────────────────────────────────────────
+function setTab(tab){S.tab=tab;render();}
+
+function navigate(off){
+  const d=getDateForOffset(off);
+  S.cur=S.history.find(w=>w.weekId===getWeekId(d))||emptyWeek(off);
+  S.offset=off;S.msg='';
+  S.dailyDay=off===0?todayDayIndex():0;
+  render();
+}
+
+function loadWeek(weekId){
+  const w=S.history.find(x=>x.weekId===weekId);if(!w)return;
+  S.cur=w;
+  const[yr,wn]=weekId.split('-W').map(Number);
+  const[nyr,nwn]=getWeekId().split('-W').map(Number);
+  S.offset=(yr-nyr)*52+(wn-nwn);
+  S.tab='week';S.msg='';render();
+}
+
+async function saveWeek(){
+  const btn=document.getElementById('save-btn');
+  if(btn){btn.disabled=true;btn.textContent='保存中...';}
+  const updated={...S.cur,savedAt:new Date().toISOString().slice(0,10)};
+  const ok=await sbSave(S.userId,updated);
+  if(ok){
+    const next=[updated,...S.history.filter(w=>w.weekId!==updated.weekId)].sort((a,b)=>b.weekId.localeCompare(a.weekId));
+    S.history=next;
+  }
+  S.msg=ok?'已保存并同步 ✓':'保存失败，请检查网络';
+  S.msgOk=ok;
+  render();
+  if(ok)setTimeout(()=>{S.msg='';render();},3000);
+}
+
+function changeSyncCode(){
+  const code=prompt(`当前同步码：${S.userId}\n\n输入新的同步码（会切换到新账户的数据）：`);
+  if(!code||!code.trim())return;
+  localStorage.setItem('wr-userid',code.trim());
+  S.userId=code.trim();
+  S.history=[];S.cur=emptyWeek(0);
+  init();
+}
+
+async function genAI(){
+  const keyEl=document.getElementById('api-key-input');
+  const key=(keyEl?.value||S.apiKey).trim();
+  if(!key){alert('请先输入你的 Anthropic API Key');return;}
+  localStorage.setItem('wr-apikey',key);S.apiKey=key;
+  const weeks=S.history.filter(w=>w.savedAt&&w.savedAt.startsWith(S.month));
+  if(!weeks.length){S.aiText='这个月还没有记录，先完成几周的填写再来复盘吧。';render();return;}
+  S.aiLoading=true;S.aiText='';render();
+  const prompt=`你是一位温暖的个人成长教练，擅长精力管理与自我复盘。请根据以下 ${S.month} 月的 Weekly Review 数据，生成一份有洞察力的月度复盘报告。
+
+数据：
+${weeks.map(w=>`
+【${w.weekLabel}】综合 ${avg(w.scores)}/10
+• 体能 ${w.scores.physical}/10：${w.notes.physical||'无备注'}
+• 思维 ${w.scores.mental}/10：${w.notes.mental||'无备注'}
+• 情感 ${w.scores.emotional}/10：${w.notes.emotional||'无备注'}
+• 意志 ${w.scores.spiritual}/10：${w.notes.spiritual||'无备注'}
+• 情绪事件：${w.notes.emotions||'无'}
+• 时间复盘：${w.notes.time||'无'}
+• 习惯完成率：${w.habits.names.map((n,i)=>n+' '+Math.min(100,Math.round(w.habits.days[i].filter(Boolean).length/(HABIT_TARGETS[i]||4)*100))+'%').join('、')}`).join('\n')}
+
+请按以下结构输出（不要用 Markdown 加粗，用 emoji 分节）：
+
+📊 本月精力概览
+💡 核心洞察
+⭐ 本月亮点
+🔧 改善建议
+🎯 给下个月的一句话`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    S.aiText=data.content?.find(b=>b.type==='text')?.text||'生成失败，请重试。';
+  }catch{S.aiText='网络错误，请检查连接后重试。';}
+  S.aiLoading=false;render();
+}
+
+// ── Event binding ─────────────────────────────────────────────────────
+function bindEvents(){
+  document.querySelectorAll('[data-score]').forEach(el=>{
+    el.addEventListener('input',e=>{
+      const k=e.target.dataset.score,v=Number(e.target.value);
+      S.cur.scores[k]=v;
+      const lbl=document.getElementById('lbl-'+k);if(lbl)lbl.textContent=`本周评分 ${v}/10`;
+      const bar=document.getElementById('bar-'+k);if(bar)bar.style.width=v*10+'%';
+      const pill=document.getElementById('pill-'+k);if(pill)pill.textContent=v;
+      const pb=document.getElementById('pill-bar-'+k);if(pb)pb.style.width=v*10+'%';
+      const avgEl=document.getElementById('avg-display');if(avgEl)avgEl.textContent=avg(S.cur.scores)+'/10';
+    });
+  });
+  document.querySelectorAll('[data-note]').forEach(el=>{
+    el.addEventListener('input',e=>{S.cur.notes[e.target.dataset.note]=e.target.value;});
+  });
+  document.querySelectorAll('[data-hname]').forEach(el=>{
+    el.addEventListener('input',e=>{S.cur.habits.names[Number(e.target.dataset.hname)]=e.target.value;});
+  });
+  document.querySelectorAll('[data-hday]').forEach(el=>{
+    el.addEventListener('click',e=>{
+      const[hi,di]=e.target.dataset.hday.split('-').map(Number);
+      S.cur.habits.days[hi][di]=!S.cur.habits.days[hi][di];render();
+    });
+  });
+  const mi=document.getElementById('month-input');
+  if(mi)mi.addEventListener('change',e=>{S.month=e.target.value;render();});
+  const ai=document.getElementById('api-key-input');
+  if(ai)ai.addEventListener('input',e=>{S.apiKey=e.target.value;});
+  const ui=document.getElementById('userid-input');
+  if(ui)ui.addEventListener('keydown',e=>{if(e.key==='Enter')setUserId();});
+  // Daily journal fields
+  document.querySelectorAll('[data-daily]').forEach(el=>{
+    el.addEventListener('input',e=>{
+      const entry=getEntryForDay(S.dailyDay);
+      entry[e.target.dataset.daily]=e.target.value;
+      saveDayEntry(S.dailyDay,entry);updateDailyBadge();
+    });
+  });
+  document.querySelectorAll('[data-daily-p]').forEach(el=>{
+    el.addEventListener('input',e=>{
+      const entry=getEntryForDay(S.dailyDay);
+      entry.priorities[Number(e.target.dataset.dailyP)]=e.target.value;
+      saveDayEntry(S.dailyDay,entry);updateDailyBadge();
+    });
+  });
+}
+
+init();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
