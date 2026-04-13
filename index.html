@@ -782,6 +782,25 @@ function bindEvents(){
 
 init();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// Auto-refresh when tab becomes visible again (e.g. switching from phone to desktop)
+document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState==='visible'&&S.userId){
+    const[weeks,remoteDaily]=await Promise.all([sbLoad(S.userId),sbLoadDaily(S.userId)]);
+    S.history=weeks;
+    const id=getWeekId();
+    const existing=S.history.find(w=>w.weekId===id);
+    if(existing)S.cur=existing;
+    if(Object.keys(remoteDaily).length){
+      try{
+        const local=JSON.parse(localStorage.getItem('daily-journal-v1')||'{}');
+        const merged={...local,...remoteDaily};
+        localStorage.setItem('daily-journal-v1',JSON.stringify(merged));
+      }catch{}
+    }
+    render();
+  }
+});
 </script>
 </body>
 </html>
